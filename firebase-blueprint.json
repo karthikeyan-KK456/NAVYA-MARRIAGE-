@@ -1,0 +1,97 @@
+{
+  "entities": {
+    "Wish": {
+      "title": "Wedding Guestbook Wish",
+      "description": "A public blessing or congratulatory message shared by family and friends for the wedding couple.",
+      "type": "object",
+      "properties": {
+        "authorUid": {
+          "type": "string",
+          "description": "Authenticated Firebase UID of the guest who posted the wish.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorName": {
+          "type": "string",
+          "description": "Display name of the guest or family leaving the wish.",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "relationship": {
+          "type": "string",
+          "description": "Guest relationship to the bride or groom.",
+          "enum": [
+            "Bride's Family",
+            "Groom's Family",
+            "Friend",
+            "Elder & Well-Wisher",
+            "Colleague"
+          ]
+        },
+        "blessingCategory": {
+          "type": "string",
+          "description": "Tone or category of the wedding wish.",
+          "enum": [
+            "Blessings",
+            "Congrats",
+            "Advice",
+            "Celebration"
+          ]
+        },
+        "message": {
+          "type": "string",
+          "description": "The heartfelt blessing or congratulatory message.",
+          "minLength": 5,
+          "maxLength": 500
+        },
+        "isPublic": {
+          "type": "boolean",
+          "description": "Indicates the wish is publicly visible on the wedding guestbook wall."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server-assigned Firestore timestamp when the wish was created."
+        }
+      },
+      "required": [
+        "authorUid",
+        "authorName",
+        "relationship",
+        "blessingCategory",
+        "message",
+        "isPublic",
+        "createdAt"
+      ]
+    },
+    "AdminMarker": {
+      "title": "Admin Marker",
+      "description": "Server-managed marker document granting host moderation rights to remove inappropriate guestbook entries.",
+      "type": "object",
+      "properties": {
+        "active": {
+          "type": "boolean",
+          "description": "Whether the admin marker is active."
+        }
+      },
+      "required": [
+        "active"
+      ]
+    }
+  },
+  "firestore": {
+    "/wishes/{wishId}": {
+      "schema": {
+        "$ref": "#/entities/Wish"
+      },
+      "description": "Publicly readable wedding wishes wall with authenticated, schema-validated creation and author/admin-only deletion."
+    },
+    "/admins/{adminId}": {
+      "schema": {
+        "$ref": "#/entities/AdminMarker"
+      },
+      "description": "Read-locked admin allowlist collection used strictly for host moderation lookups."
+    }
+  }
+}

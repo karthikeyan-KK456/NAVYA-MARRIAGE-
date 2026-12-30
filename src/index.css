@@ -1,0 +1,168 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Cinzel", "Noto Serif Tamil", Georgia, serif;
+  --font-serif: "Lora", "Noto Serif Tamil", Georgia, serif;
+  --color-royal-gold: #D4AF37;
+  --color-royal-gold-light: #F3D578;
+  --color-royal-gold-deep: #9E781E;
+  --color-deep-maroon: #4A0E1C;
+  --color-obsidian-maroon: #26060E;
+  --color-pastel-pink: #F7D6D0;
+  --color-peacock-blue: #0B4F6C;
+  --color-peacock-deep: #062D3E;
+  --color-warm-ivory: #FAF5EB;
+  --color-ivory-muted: #F1E7D5;
+  --color-emerald-sacred: #1B5E4A;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-serif);
+    background-color: #FAF5EB;
+    color: #2D0711;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+/* Royal Temple Ambient Keyframes (GPU transform & opacity only) */
+@keyframes slowSpinMandala {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes featherSway {
+  0%, 100% {
+    transform: rotate(-2.5deg) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: rotate(2.5deg) translate3d(0, -4px, 0);
+  }
+}
+
+@keyframes lampFlicker {
+  0%, 100% {
+    opacity: 0.84;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes gentleFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -5px, 0);
+  }
+}
+
+@keyframes gentleCompassSway {
+  0%, 100% {
+    transform: rotate(-7deg);
+  }
+  50% {
+    transform: rotate(7deg);
+  }
+}
+
+@keyframes petalFall {
+  0% {
+    transform: translate3d(0, -6vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.72;
+  }
+  50% {
+    transform: translate3d(var(--petal-drift-x, 24px), 52vh, 0) rotate(calc(var(--petal-rot-end, 200deg) * 0.5));
+    opacity: 0.72;
+  }
+  88% {
+    opacity: 0.65;
+  }
+  100% {
+    transform: translate3d(calc(var(--petal-drift-x, 24px) * -0.4), 108vh, 0) rotate(var(--petal-rot-end, 200deg));
+    opacity: 0;
+  }
+}
+
+/* Crisp static metallic gold gradient avoids continuous software text repaints */
+.text-gold-gradient {
+  background: linear-gradient(135deg, #B68B28 0%, #F3D578 45%, #D4AF37 70%, #8E6914 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.animate-mandala-slow {
+  animation: slowSpinMandala 56s linear infinite;
+  will-change: transform;
+}
+
+.animate-feather-sway {
+  animation: featherSway 6.5s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-lamp-glow {
+  animation: lampFlicker 3.6s ease-in-out infinite;
+  will-change: opacity;
+}
+
+.animate-gentle-float {
+  animation: gentleFloat 4.8s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-compass-sway {
+  animation: gentleCompassSway 6s ease-in-out infinite;
+  will-change: transform;
+}
+
+.petal-node {
+  position: absolute;
+  top: 0;
+  animation-name: petalFall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  animation-fill-mode: both;
+}
+
+.anim-paused .petal-node,
+.anim-paused .animate-mandala-slow,
+.anim-paused .animate-feather-sway,
+.anim-paused .animate-lamp-glow {
+  animation-play-state: paused !important;
+}
+
+.contain-paint {
+  contain: layout style paint;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-mandala-slow,
+  .animate-feather-sway,
+  .animate-lamp-glow,
+  .animate-gentle-float,
+  .animate-compass-sway,
+  .petal-node {
+    animation: none !important;
+  }
+}

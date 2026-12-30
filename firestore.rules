@@ -1,0 +1,113 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: default-deny everything unless explicitly allowed below
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Hardened Global Primitives ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'karthikeyandhandapani10@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // --- Validation Blueprints ---
+    function isValidWish(data) {
+      return data.keys().hasAll([
+          'authorUid',
+          'authorName',
+          'relationship',
+          'blessingCategory',
+          'message',
+          'isPublic',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'authorUid',
+          'authorName',
+          'relationship',
+          'blessingCategory',
+          'message',
+          'isPublic',
+          'createdAt'
+        ])
+        && isValidId(data.authorUid)
+        && data.authorUid == request.auth.uid
+        && data.authorName is string
+        && data.authorName.size() >= 2
+        && data.authorName.size() <= 60
+        && data.relationship is string
+        && data.relationship in [
+          "Bride's Family",
+          "Groom's Family",
+          'Friend',
+          'Elder & Well-Wisher',
+          'Colleague'
+        ]
+        && data.blessingCategory is string
+        && data.blessingCategory in [
+          'Blessings',
+          'Congrats',
+          'Advice',
+          'Celebration'
+        ]
+        && data.message is string
+        && data.message.size() >= 5
+        && data.message.size() <= 500
+        && data.isPublic is bool
+        && data.isPublic == true
+        && data.createdAt == request.time;
+    }
+
+    // --- Guestbook Wishes Collection (No PII stored) ---
+    match /wishes/{wishId} {
+      // Single-document read for public wishes
+      allow get: if isValidId(wishId) && existing().isPublic == true;
+
+      // Bounded public list query explicitly enforced in rules (no client delegation)
+      allow list: if existing().isPublic == true;
+
+      // Verified Google-authenticated guest create with strict schema & server timestamp
+      allow create: if isVerifiedUser()
+        && isValidId(wishId)
+        && isValidWish(incoming());
+
+      // Wishes are immutable once posted (author or host admin can delete and re-post)
+      allow update: if false;
+
+      // Only the author or host admin may remove a wish
+      allow delete: if isVerifiedUser()
+        && isValidId(wishId)
+        && (existing().authorUid == request.auth.uid || isAdmin());
+    }
+
+    // --- Admin Marker Collection (strictly locked from client access) ---
+    match /admins/{adminId} {
+      allow read, write: if false;
+    }
+  }
+}

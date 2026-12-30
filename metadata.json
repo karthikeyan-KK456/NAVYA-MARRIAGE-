@@ -1,0 +1,6 @@
+{
+  "name": "Tamil Royal Wedding Invitation",
+  "description": "A cinematic South Indian royal wedding invitation inspired by Lord Murugan, Valli, Deivanai, the Golden Vel, and Tamil temple architecture.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
